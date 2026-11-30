@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dessert Heist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191322;color:#fff5dc;font:1.1rem/1.45 system-ui;padding:clamp(14px,5vw,45px)}main{max-width:650px;margin:auto;background:#30213a;border:2px solid #fbba68;border-radius:22px;padding:clamp(16px,5vw,36px);box-shadow:7px 7px #0d0914}h1{font:900 clamp(2.3rem,8vw,4rem)/1 Georgia;color:#ffbd70;margin:0}h2{margin-bottom:8px}.vault{background:#1c1526;border-radius:15px;padding:12px;text-align:center;font-size:clamp(1.5rem,6vw,2.7rem);letter-spacing:.25em}.open{animation:pop .45s ease-out}@keyframes pop{50%{transform:scale(1.08)}}#choices{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit;font-weight:750;background:#ffca86;border:2px solid #ffca86;border-radius:12px;padding:8px 14px;color:#231628;cursor:pointer}button:hover{background:#ffedbc}button:focus-visible{outline:3px solid white;outline-offset:3px}#reset{background:transparent;color:#fff5dc}#feedback{min-height:1.6em} [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.open{animation:none}}
+
+.theater{position:relative;isolation:isolate;overflow:hidden;min-height:220px;border:3px solid #d68b4b;border-radius:22px;background:radial-gradient(ellipse at center,#ffda80,#884464 60%,#26182d 100%);box-shadow:0 10px 25px #120b1c}
+.door{position:absolute;inset:0 auto 0 0;width:50%;z-index:2;background:repeating-linear-gradient(100deg,#ffffff10 0 2px,transparent 2px 9px),linear-gradient(145deg,#715374,#281e36 52%,#573d67);border:4px solid #a382a4;transition:transform .85s cubic-bezier(.22,.7,.25,1);box-shadow:inset 0 0 22px #130d1c}
+.door.right{left:auto;right:0;background:repeating-linear-gradient(100deg,#ffffff10 0 2px,transparent 2px 9px),linear-gradient(215deg,#715374,#281e36 52%,#573d67)}
+.door::after{content:"";position:absolute;inset:14% 13%;border:2px solid #a182a2;border-radius:12px;box-shadow:inset 0 0 0 5px #31213c}
+.theater.solved .left{transform:translateX(-103%)}.theater.solved .right{transform:translateX(103%)}
+.vault{position:relative;z-index:3;width:max-content;margin:76px auto 0;border:2px solid #d49458;box-shadow:0 4px 18px #100a1aAA}
+.theater.solved .vault{visibility:hidden}.prize{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px}
+.prize strong{color:#fff4bc;text-shadow:3px 3px #612850;font:900 clamp(1.7rem,7vw,3.4rem)/1 Georgia}
+.pie{display:block;width:clamp(110px,34vw,185px);height:68px;border-radius:50%;border:9px dotted #b96332;background:radial-gradient(ellipse at 42% 37%,#ffb948,#cc5c25 78%);box-shadow:0 10px 0 #84391d,0 14px 16px #39162f88;transform:rotate(-8deg)}
+.pie::after{content:"";display:block;width:25%;height:44%;margin:5px auto;background:#fff4db;border-radius:52% 55% 43% 46%;box-shadow:4px 2px #f0ce9a}
+#sparkles{position:absolute;inset:0;pointer-events:none;z-index:4}.spark{position:absolute;left:50%;top:56%;color:var(--color);font-weight:900;font-size:var(--size);animation:burst 1.6s var(--delay) ease-out both}
+@keyframes burst{0%,16%{opacity:0;transform:scale(.15)}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--spin))}}
+@media(prefers-reduced-motion:reduce){.door{transition:none}.spark{animation:none;transform:translate(var(--x),var(--y))}}
+
+.theater{min-height:270px}
+.theater.solved{animation:rattle .48s ease-in-out}
+.theater.solved .door{transition-delay:.5s;transition-duration:.58s}
+.theater.solved .vault{visibility:visible;animation:unlock .96s linear both}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,#fff5bd75 0deg 11deg,transparent 11deg 28deg);opacity:0;pointer-events:none}
+.solved .rays{animation:spotlight 2.5s .68s ease-out both}
+.prize{z-index:1}
+.solved .pie{animation:pie-launch 1.25s .63s cubic-bezier(.15,.8,.3,1) both}
+.solved .prize strong{animation:headline .85s 1.03s ease-out both}
+.spark.ribbon{width:9px;height:21px;border-radius:2px;background:var(--color)}
+@keyframes rattle{20%,60%{transform:translateX(-5px) rotate(-.7deg)}40%,80%{transform:translateX(5px) rotate(.7deg)}}
+@keyframes unlock{0%,35%{opacity:1;transform:scale(1)}52%{opacity:1;transform:scale(1.23);box-shadow:0 0 33px #ffcf67}100%{opacity:0;transform:scale(.5)}}
+@keyframes spotlight{0%{opacity:0;transform:rotate(0) scale(.1)}35%{opacity:.9}100%{opacity:.25;transform:rotate(75deg) scale(1)}}
+@keyframes pie-launch{0%{opacity:0;transform:translateY(100px) rotate(45deg) scale(.12)}42%{opacity:1;transform:translateY(-46px) rotate(-20deg) scale(1.25)}71%{transform:translateY(9px) rotate(4deg) scale(.95)}100%{transform:rotate(-8deg)}}
+@keyframes headline{0%{opacity:0;transform:scale(.2) rotate(-12deg)}55%{opacity:1;transform:scale(1.18) rotate(3deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.theater.solved,.theater.solved .vault,.solved .rays,.solved .pie,.solved .prize strong{animation:none}.theater.solved .vault{visibility:hidden}.theater.solved .door{transition:none}.solved .rays{opacity:.25}}
+
+#gold-shower{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+.gold-piece{position:absolute;left:var(--left);top:0;color:var(--gold);font-size:var(--size);animation:gold-fall var(--duration) var(--wait) linear both}
+@keyframes gold-fall{from{transform:translateY(-8vh);opacity:0}12%,85%{opacity:1}to{transform:translate(var(--drift),105vh) rotate(650deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#gold-shower{display:none}}
+</style>
+<main><h1>The Dessert Heist</h1><p>Dessert is locked up. Read three kitchen clues and collect three keys to open the vault.</p>
+<div id="theater" class="theater">
+  <div id="prize" class="prize" hidden><strong>WOO-HOO!</strong><span class="pie" aria-hidden="true"></span></div>
+  <div class="door left" aria-hidden="true"></div><div class="door right" aria-hidden="true"></div>
+  <div class="vault" id="vault" role="status" aria-label="0 of 3 keys">🔒🔒🔒</div>
+  <div class="rays" aria-hidden="true"></div><div id="sparkles" aria-hidden="true"></div>
+</div>
+<div id="paper-clues"><details open><summary>Clue 1</summary><p>The pie thief left flour prints where they climbed. The floor is clean, but there are dusty toe marks beside the cutting board. Where should we look?</p><ul><li>The sink</li><li>The counter</li><li>The floor</li></ul></details><details><summary>Clue 2</summary><p>The next key is under something cold. There’s ice cream in the freezer, but the note says: Do not open a door. Where should we look?</p><ul><li>The bowl of ice on the counter</li><li>Inside the oven</li><li>Inside the freezer</li></ul></details><details><summary>Clue 3</summary><p>The final key is in a tray of sticky caramel. The alarm goes off if you touch the tray with anything metal. Which tool can lift the key safely?</p><ul><li>A silver spoon</li><li>Metal tongs</li><li>A wooden spatula</li></ul></details></div>
+<h2 id="turn" hidden tabindex="-1"></h2><p id="clue"></p><div id="choices"></div>
+<p id="feedback" role="status"></p><button id="next" type="button" hidden></button> <button id="reset" hidden type="button">Start over</button></main><div id="gold-shower" aria-hidden="true"></div>
+<script>
+(() => {
+const rounds = [
+  { clue:'The pie thief left flour prints where they climbed. The floor is clean, but there are dusty toe marks beside the cutting board. Where should we look?', options:['The sink','The counter','The floor'], answer:1, hint:'Where do you usually put a cutting board?' },
+  { clue:'The next key is under something cold. There’s ice cream in the freezer, but the note says: Do not open a door. Where should we look?', options:['The bowl of ice on the counter','Inside the oven','Inside the freezer'], answer:0, hint:'Which cold thing can you reach without opening a door?' },
+  { clue:'The final key is in a tray of sticky caramel. The alarm goes off if you touch the tray with anything metal. Which tool can lift the key safely?', options:['A silver spoon','Metal tongs','A wooden spatula'], answer:2, hint:'Which tool is made of wood?' }
+];
+const get = id => document.getElementById(id);
+const turn = get('turn'), clue = get('clue'), options = get('choices'), feedback = get('feedback'), vault = get('vault'), next = get('next');
+const theater = get('theater'), prize = get('prize'), sparkles = get('sparkles');
+let index = 0;
+const shower = get('gold-shower');
+function celebrate(open) {
+  shower.replaceChildren();
+  if (open && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 55; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'gold-piece';
+      piece.textContent = i % 2 ? '✦' : '◆';
+      const styles = {left:(i*37%100)+'%',gold:['#ffd478','#fff0bc','#ff99bd'][i%3],size:(10+i%18)+'px',duration:(2+i%9*.13)+'s',wait:(.78+i%13*.07)+'s',drift:(i%2?65:-65)+'px'};
+      Object.entries(styles).forEach(([key,value]) => piece.style.setProperty('--'+key,value));
+      piece.addEventListener('animationend',() => piece.remove(),{once:true});
+      shower.append(piece);
+    }
+  }
+  theater.classList.toggle('solved', open);
+  prize.hidden = !open;
+  sparkles.replaceChildren();
+  if (!open) return;
+  const colors = ['#fff6bd', '#ff94bf', '#ffd365', '#a6ece3'];
+  for (let i = 0; i < 72; i++) {
+    const piece = document.createElement('span');
+    piece.className = i % 3 ? 'spark' : 'spark ribbon';
+    piece.textContent = i % 3 ? '✦' : '';
+    const angle = i * 2.39996;
+    const radius = 38 + (i * 19 % 110);
+    const properties = {x: Math.cos(angle) * radius * 1.6 + 'px', y: Math.sin(angle) * radius + 'px', spin: i * 29 + 'deg', size: 12 + i % 15 + 'px', delay: .72 + (i % 12) * .085 + 's', color: colors[i % colors.length]};
+    Object.entries(properties).forEach(([key, value]) => piece.style.setProperty('--' + key, value));
+    sparkles.append(piece);
+  }
+}
+function paintKeys(count) {
+  vault.textContent = count === 3 ? '🥧 🥧 🥧' : '🔑'.repeat(count) + '🔒'.repeat(3 - count);
+  vault.setAttribute('aria-label', count === 3 ? 'Vault open. Three keys collected.' : count + ' of 3 keys');
+  vault.classList.toggle('open', count === 3);
+}
+function showRound(focus) {
+  const round = rounds[index];
+  next.hidden = true;
+  feedback.textContent = '';
+  options.replaceChildren();
+  turn.textContent = round ? 'Player ' + (index + 1) + ' · Read your clue' : 'Vault open. You win!';
+  clue.textContent = round ? round.clue : 'Pumpkin pie for everyone. Who gets the first slice?';
+  paintKeys(index);
+  celebrate(index === rounds.length);
+  if (focus) turn.focus();
+  if (!round) return;
+  round.options.forEach((food, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = food;
+    button.addEventListener('click', () => {
+      if (i !== round.answer) {
+        feedback.textContent = 'Still locked. ' + round.hint;
+        return;
+      }
+      paintKeys(index + 1);
+      if (index === 2) {
+        index++;
+        showRound(true);
+        return;
+      }
+      feedback.textContent = 'Key found! What words in the clue gave it away?';
+      next.textContent = 'Next player';
+      next.hidden = false;
+      next.focus();
+      options.querySelectorAll('button').forEach(option => { option.disabled = true; });
+    });
+    options.append(button);
+  });
+}
+next.addEventListener('click', () => { index++; showRound(true); });
+get('reset').addEventListener('click', () => {
+  index = 0;
+  showRound(false);
+  options.querySelector('button')?.focus();
+});
+showRound(false);
+get('paper-clues').hidden = true;
+turn.hidden = false;
+get('reset').hidden = false;
+})();
+</script></html>
